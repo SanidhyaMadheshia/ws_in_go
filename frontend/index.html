@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Frontend Application</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <script>
+        let ws
+        console.log("Frontend application loaded.");
+        
+        class Event {
+            constructor(type , payload ) {
+                this.type = type , 
+                this.payload = payload 
+            }
+
+
+        }
+
+        function routeEvent(event ) {
+            if(event.type === undefined) {
+                alert("no type field in the event ")
+            }
+
+            switch(event.type ) {
+                case "new_message" : 
+                    console.log("new message ")
+                    break;
+                default : 
+                    console.log("unsupported message ")
+                    break ;
+            }
+        }
+
+        window.onload =  function() {
+            const sendButton = document.getElementById("sendButton")
+            console.log(sendButton)
+            sendButton.addEventListener("click", (e)=> {
+                console.log("ashmit bkl 2")
+                sendMessage()
+            })
+            
+            if(window["WebSocket"]) {
+                console.log("WebSocket is supported in this browser.");
+                ws = new WebSocket("ws://localhost:8080/ws");
+                ws.onopen = function() {
+                    console.log("Websocket connection established");
+                }
+                
+                ws.onclose = function() {
+                    console.log("ws closed ..")
+                }
+                
+                ws.onmessage = function (ev) {
+                    console.log(ev);
+                    
+                    // console.log(ev.data);
+                    const evData = JSON.parse(ev.data)
+                    const event = Object.assign(new Event , evData)
+                    routeEvent(event)
+                }
+                // ws.sen
+            }else {
+                
+            }
+        }
+        function sendEvent(eventName , payload ) {
+            console.log("ashmit bkl");
+            const event = new Event(eventName , payload)
+
+            console.log(event);
+
+            ws.send(JSON.stringify(event))
+
+        }
+        
+        
+        function sendMessage() {
+            console.log("ashmit bkl 1");
+            var newMessage = document.getElementById("message").value
+            // console.log(newMessage);
+            // console.log
+            console.log(newMessage)
+            // ws.send(newMessage)
+            sendEvent("send_message", newMessage)
+
+            return false ;
+
+
+        }
+    </script>
+    <header>
+        <h1>Welcome to My Frontend Application</h1>
+    </header>
+    <main>
+        <p>This is a sample frontend application.</p>
+
+        <input type="text" placeholder="type anything.." id="message">
+        <button id="sendButton">sendMessage</button>
+    </main> 
+</html>
